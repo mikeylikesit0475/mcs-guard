@@ -1,0 +1,28 @@
+kind: BotDefinition
+entity:
+  id: unbounded-loop-bot-pass
+  components:
+    - kind: DialogComponent
+      id: topic_a
+      displayName: Topic A
+      dialog:
+        kind: AdaptiveDialog
+        triggers:
+          - kind: OnRecognizedIntent
+            id: trigger_a
+            intent:
+              value: start
+            actions:
+              - kind: GotoAction
+                id: action_a_to_b
+                targetId: topic_b
+    - kind: DialogComponent
+      id: topic_b
+      displayName: Topic B
+      dialog:
+        kind: AdaptiveDialog
+        triggers: []
+        actions:
+          - kind: SendActivity
+            id: action_send
+            text: "Done"

@@ -1,0 +1,47 @@
+kind: BotDefinition
+entity:
+  id: noise-test-bot
+  components:
+    - kind: DialogComponent
+      id: main_topic
+      displayName: Main Topic
+      dialog:
+        kind: AdaptiveDialog
+        triggers:
+          - kind: OnRecognizedIntent
+            id: trigger_main
+            intent:
+              value: hello
+            actions:
+              - kind: SendActivity
+                id: action_greet
+                text: "Hello! How can I help you today?"
+              - kind: SetVariable
+                id: action_set_var
+                variableName: userStatus
+                value: "greeted"
+              - kind: GotoAction
+                id: action_go_to_order
+                targetId: order_topic
+    - kind: DialogComponent
+      id: order_topic
+      displayName: Order Topic
+      dialog:
+        kind: AdaptiveDialog
+        triggers:
+          - kind: OnRecognizedIntent
+            id: trigger_order
+            intent:
+              value: order
+            actions:
+              - kind: Question
+                id: action_ask_item
+                text: "What item would you like to order?"
+                variableName: orderItem
+              - kind: SetVariable
+                id: action_set_order
+                variableName: orderConfirmed
+                value: true
+              - kind: SendActivity
+                id: action_confirm_order
+                text: "Your order for ${orderItem} has been placed!"

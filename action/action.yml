@@ -1,0 +1,13 @@
+name: 'mcs-guard'
+description: 'Run mcs-guard on pull requests and comment with results'
+inputs:
+  github-token:
+    description: 'GitHub token'
+    required: true
+  fail-on-warnings:
+    description: 'Fail the action if warnings are found'
+    required: false
+    default: 'false'
+runs:
+  using: 'node20'
+  main: 'dist/cli/main.js'

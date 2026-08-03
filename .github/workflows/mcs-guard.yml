@@ -1,0 +1,66 @@
+name: mcs-guard
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+
+jobs:
+  mcs-guard:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+
+      - run: npm ci
+      - run: npm run build
+
+      - name: Run mcs-guard
+        id: mcs-guard
+        run: |
+          # Run the tool on the example agent (or you can change to check all .yml files in the repo?)
+          # We'll just check the example agent for demonstration.
+          OUTPUT=$(node dist/index.js check examples/demo-agent.yml --format markdown 2>&1) || EXIT_CODE=$?
+          echo "output<<EOF" >> $GITHUB_OUTPUT
+          echo "$OUTPUT"
+          echo "EOF"
+          echo "exit_code=$EXIT_CODE" >> $GITHUB_OUTPUT
+
+      - name: Comment on PR
+        if: github.event_name == 'pull_request'
+        uses: actions/github-script@v6
+        with:
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          script: |
+            const { output, exit_code } = ${{ steps.mcs-guard.outputs }};
+            const body = `## mcs-guard report\n\`\`\`markdown\n${output}\n\`\`\`\n\nExit code: ${exit_code}`;
+            // Find existing comment by the bot
+            const { data: comments } = await github.rest.issues.listComments({
+              issue_number: context.issue.number,
+              owner: context.repo.owner,
+              repo: context.repo.repo
+            });
+            const botComment = comments.find(c => c.body.startsWith('## mcs-guard report'));
+            if (body) {
+              if (botComment) {
+                // Update existing comment
+                await github.rest.issues.updateComment({
+                  comment_id: botComment.id,
+                  body: body,
+                  owner: context.repo.owner,
+                  repo: context.repo.repo
+                });
+              } else {
+                // Create new comment
+                await github.rest.issues.createComment({
+                  issue_number: context.issue.number,
+                  body: body,
+                  owner: context.repo.owner,
+                  repo: context.repo.repo
+                });
+              }
+            }

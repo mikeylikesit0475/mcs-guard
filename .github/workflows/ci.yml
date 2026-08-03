@@ -1,0 +1,44 @@
+name: CI
+
+on:
+  pull_request:
+    branches: [ main ]
+  push:
+    branches: [ main ]
+
+jobs:
+  check:
+    name: Run mcs-guard
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+
+      - run: npm ci
+      - run: npm run build
+
+      - name: Run mcs-guard
+        uses: ./action
+        with:
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          # Optionally set to true to fail on warnings
+          # fail-on-warnings: false
+
+  # This job runs only on push to main and requires approval
+  publish:
+    name: Publish (requires approval)
+    needs: check
+    runs-on: ubuntu-latest
+    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+    environment: production
+    steps:
+      - uses: actions/checkout@v4
+      - run: echo "Publishing to destination (dry run)"
+      # In a real scenario, you would replace the above with your actual publish steps.
+      # For example, if you were publishing to a container registry or a package manager.
+      # Since we don't have a tenant, we just echo.

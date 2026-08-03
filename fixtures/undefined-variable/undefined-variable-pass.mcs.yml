@@ -1,0 +1,22 @@
+kind: BotDefinition
+entity:
+  id: undefined-variable-pass-bot
+  components:
+    - kind: DialogComponent
+      id: main_topic
+      displayName: Main Topic
+      dialog:
+        kind: AdaptiveDialog
+        triggers:
+          - kind: OnRecognizedIntent
+            id: trigger_main
+            intent:
+              value: hello
+            actions:
+              - kind: SetVariable
+                id: action_set_var
+                variableName: userInput
+                value: "provided"
+              - kind: SendActivity
+                id: action_greet
+                text: "Hello! You said: ${userInput}"

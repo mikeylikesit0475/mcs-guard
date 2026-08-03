@@ -1,0 +1,28 @@
+kind: BotDefinition
+entity:
+  id: unreachable-topic-bot
+  components:
+    - kind: DialogComponent
+      id: main_topic
+      displayName: Main Topic
+      dialog:
+        kind: AdaptiveDialog
+        triggers:
+          - kind: OnRecognizedIntent
+            id: trigger_main
+            intent:
+              value: hello
+            actions:
+              - kind: SendActivity
+                id: action_greet
+                text: "Hello!"
+    - kind: DialogComponent
+      id: unreachable_topic
+      displayName: Unreachable Topic
+      dialog:
+        kind: AdaptiveDialog
+        triggers: []
+        actions:
+          - kind: SendActivity
+            id: action_unreachable
+            text: "This topic is unreachable"

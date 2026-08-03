@@ -1,0 +1,37 @@
+kind: BotDefinition
+entity:
+  id: read-before-assign-bot
+  components:
+    - kind: DialogComponent
+      id: main_topic
+      displayName: Main Topic
+      dialog:
+        kind: AdaptiveDialog
+        triggers:
+          - kind: OnRecognizedIntent
+            id: trigger_main
+            intent:
+              value: hello
+            actions:
+              - kind: SendActivity
+                id: action_greet
+                text: "Hello! You said: ${userInput}"
+    
+    - kind: DialogComponent
+      id: assignment_topic
+      displayName: Assignment Topic
+      dialog:
+        kind: AdaptiveDialog
+        triggers:
+          - kind: OnRecognizedIntent
+            id: trigger_assignment
+            intent:
+              value: assign
+            actions:
+              - kind: SetVariable
+                id: action_set_input
+                variableName: userInput
+                value: "assigned"
+              - kind: SendActivity
+                id: action_confirm
+                text: "Input set to ${userInput}"

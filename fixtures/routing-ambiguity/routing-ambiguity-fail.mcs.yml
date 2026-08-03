@@ -1,0 +1,32 @@
+kind: BotDefinition
+entity:
+  id: routing-ambiguity-bot-fail
+  components:
+    - kind: DialogComponent
+      id: topic_a
+      displayName: Topic A
+      dialog:
+        kind: AdaptiveDialog
+        triggers:
+          - kind: OnRecognizedIntent
+            id: trigger_a
+            intent:
+              value: "hello world"
+            actions:
+              - kind: SendActivity
+                id: action_a_send
+                text: "Hello from A"
+    - kind: DialogComponent
+      id: topic_b
+      displayName: Topic B
+      dialog:
+        kind: AdaptiveDialog
+        triggers:
+          - kind: OnRecognizedIntent
+            id: trigger_b
+            intent:
+              value: "hello world"
+            actions:
+              - kind: SendActivity
+                id: action_b_send
+                text: "Hello from B"

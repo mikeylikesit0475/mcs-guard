@@ -1,0 +1,36 @@
+kind: BotDefinition
+entity:
+  id: unreachable-topic-bot-pass
+  components:
+    - kind: DialogComponent
+      id: main_topic
+      displayName: Main Topic
+      dialog:
+        kind: AdaptiveDialog
+        triggers:
+          - kind: OnRecognizedIntent
+            id: trigger_main
+            intent:
+              value: hello
+            actions:
+              - kind: SendActivity
+                id: action_greet
+                text: "Hello!"
+              - kind: GotoAction
+                id: action_go_to_unreachable
+                targetId: unreachable_topic
+    
+    - kind: DialogComponent
+      id: unreachable_topic
+      displayName: Unreachable Topic
+      dialog:
+        kind: AdaptiveDialog
+        triggers:
+          - kind: OnRecognizedIntent
+            id: trigger_unreachable
+            intent:
+              value: unreachable_intent
+            actions:
+              - kind: SendActivity
+                id: action_unreachable
+                text: "This topic is reachable via a redirect"

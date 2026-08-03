@@ -1,0 +1,18 @@
+kind: BotDefinition
+entity:
+  id: unbounded-loop-bot-fail
+  components:
+    - kind: DialogComponent
+      id: loop_topic
+      displayName: Loop Topic
+      dialog:
+        kind: AdaptiveDialog
+        triggers:
+          - kind: OnRecognizedIntent
+            id: trigger_loop
+            intent:
+              value: start_loop
+            actions:
+              - kind: GotoAction
+                id: action_loop
+                targetId: loop_topic  # This creates an immediate loop with no exit
